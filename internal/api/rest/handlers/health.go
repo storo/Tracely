@@ -26,6 +26,13 @@ func (h *HealthHandler) Health(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// Ping handles GET /ping - simple ping/pong check.
+func (h *HealthHandler) Ping(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/plain")
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write([]byte("pong"))
+}
+
 // Ready handles GET /ready - readiness check.
 func (h *HealthHandler) Ready(w http.ResponseWriter, r *http.Request) {
 	if h.IsReady() {

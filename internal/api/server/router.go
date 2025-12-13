@@ -46,6 +46,7 @@ func NewRouter(cfg RouterConfig) *chi.Mux {
 
 	// Health endpoints (no auth required)
 	r.Get("/health", healthHandler.Health)
+	r.Get("/ping", healthHandler.Ping)
 	r.Get("/ready", healthHandler.Ready)
 
 	// Metrics endpoint (no auth required)
