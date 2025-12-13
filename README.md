@@ -36,10 +36,10 @@ docker-compose up -d
 
 # Or build and run manually
 docker build -t tracely .
-docker run -p 3000:3000 -v tracely-data:/data tracely
+docker run -p 8080:8080 -v tracely-data:/data tracely
 ```
 
-The application will be available at `http://localhost:3000`.
+The application will be available at `http://localhost:8080`.
 
 ## Development
 
@@ -84,7 +84,7 @@ Environment variables:
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `TRACELY_HOST` | Server host | `0.0.0.0` |
-| `TRACELY_PORT` | Server port | `3000` |
+| `TRACELY_PORT` | Server port | `8080` |
 | `TRACELY_SQLITE_PATH` | SQLite database path | `./data/tracely.db` |
 | `TRACELY_LOG_LEVEL` | Log level (debug, info, warn, error) | `info` |
 | `TRACELY_LOG_FORMAT` | Log format (json, console) | `json` |
