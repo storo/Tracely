@@ -1,7 +1,7 @@
 # Tracely
 
 [![Go Coverage](https://img.shields.io/badge/coverage-86.3%25-brightgreen)](https://github.com/storo/tracely)
-[![Go Version](https://img.shields.io/badge/go-1.21+-blue.svg)](https://golang.org/dl/)
+[![Go Version](https://img.shields.io/badge/go-1.23+-blue.svg)](https://golang.org/dl/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 An open-source LLM observability platform built in Go. Self-hosted alternative to Langfuse with native LangGraph support.
