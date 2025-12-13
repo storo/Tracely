@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  tracely:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tracely
+    ports:
+      - "8080:8080"
+    volumes:
+      - tracely_data:/data
+    environment:
+      - TRACELY_HOST=0.0.0.0
+      - TRACELY_PORT=8080
+      - TRACELY_SQLITE_PATH=/data/tracely.db
+      - TRACELY_LOG_LEVEL=info
+      - TRACELY_LOG_FORMAT=console
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  # Development variant with hot reload (optional)
+  tracely-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tracely-dev
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./data:/data
+    environment:
+      - TRACELY_HOST=0.0.0.0
+      - TRACELY_PORT=8080
+      - TRACELY_SQLITE_PATH=/data/tracely-dev.db
+      - TRACELY_LOG_LEVEL=debug
+      - TRACELY_LOG_FORMAT=console
+    profiles:
+      - dev
+
+volumes:
+  tracely_data:

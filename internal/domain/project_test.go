@@ -266,3 +266,98 @@ func TestGenerateSecretKey(t *testing.T) {
 	assert.True(t, len(key) > 20)
 	assert.Contains(t, key, "sk_")
 }
+
+func TestAPIKey_UpdateLastUsed(t *testing.T) {
+	key := domain.APIKey{
+		ID:        testutil.NewUUID(),
+		Name:      "test-key",
+		PublicKey: "pk_123",
+		KeyType:   domain.APIKeyTypePublic,
+	}
+
+	// Initially nil
+	assert.Nil(t, key.LastUsedAt)
+
+	// Update last used
+	key.UpdateLastUsed()
+
+	// Now should be set
+	require.NotNil(t, key.LastUsedAt)
+	assert.False(t, key.LastUsedAt.IsZero())
+
+	// Store first timestamp
+	firstUsed := *key.LastUsedAt
+
+	// Update again
+	key.UpdateLastUsed()
+
+	// Should be updated to a new time (or same time if fast)
+	require.NotNil(t, key.LastUsedAt)
+	assert.True(t, !key.LastUsedAt.Before(firstUsed))
+}
+
+func TestProject_GetActiveAPIKeys(t *testing.T) {
+	t.Run("all active keys", func(t *testing.T) {
+		proj := &domain.Project{
+			ID:   testutil.NewUUID(),
+			Name: "test-project",
+			APIKeys: []domain.APIKey{
+				{ID: testutil.NewUUID(), Name: "key-1"},
+				{ID: testutil.NewUUID(), Name: "key-2"},
+				{ID: testutil.NewUUID(), Name: "key-3"},
+			},
+		}
+
+		active := proj.GetActiveAPIKeys()
+		assert.Len(t, active, 3)
+	})
+
+	t.Run("mixed active and revoked keys", func(t *testing.T) {
+		revokedTime := testutil.NowUTC()
+		proj := &domain.Project{
+			ID:   testutil.NewUUID(),
+			Name: "test-project",
+			APIKeys: []domain.APIKey{
+				{ID: testutil.NewUUID(), Name: "active-1"},
+				{ID: testutil.NewUUID(), Name: "revoked-1", RevokedAt: &revokedTime},
+				{ID: testutil.NewUUID(), Name: "active-2"},
+				{ID: testutil.NewUUID(), Name: "revoked-2", RevokedAt: &revokedTime},
+			},
+		}
+
+		active := proj.GetActiveAPIKeys()
+		assert.Len(t, active, 2)
+
+		// Verify only active keys returned
+		for _, key := range active {
+			assert.True(t, key.IsActive())
+			assert.Contains(t, key.Name, "active")
+		}
+	})
+
+	t.Run("all revoked keys", func(t *testing.T) {
+		revokedTime := testutil.NowUTC()
+		proj := &domain.Project{
+			ID:   testutil.NewUUID(),
+			Name: "test-project",
+			APIKeys: []domain.APIKey{
+				{ID: testutil.NewUUID(), Name: "revoked-1", RevokedAt: &revokedTime},
+				{ID: testutil.NewUUID(), Name: "revoked-2", RevokedAt: &revokedTime},
+			},
+		}
+
+		active := proj.GetActiveAPIKeys()
+		assert.Len(t, active, 0)
+	})
+
+	t.Run("no keys", func(t *testing.T) {
+		proj := &domain.Project{
+			ID:      testutil.NewUUID(),
+			Name:    "test-project",
+			APIKeys: []domain.APIKey{},
+		}
+
+		active := proj.GetActiveAPIKeys()
+		assert.Len(t, active, 0)
+	})
+}

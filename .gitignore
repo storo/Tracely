@@ -52,3 +52,13 @@ build/
 
 # Generated mocks (optional - some prefer to commit these)
 # test/mocks/*_mock.go
+
+# Frontend (Next.js)
+web/node_modules/
+web/.next/
+web/out/
+
+# Embedded static files (built from frontend)
+# Keep placeholder index.html, but ignore built files
+internal/web/static/*
+!internal/web/static/index.html

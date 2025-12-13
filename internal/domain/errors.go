@@ -51,6 +51,14 @@ var (
 	ErrGraphExecutionNotFound = errors.New("graph execution not found")
 )
 
+// Batch errors
+var (
+	// ErrInvalidEventType is returned when an event type is invalid.
+	ErrInvalidEventType = errors.New("invalid event type")
+	// ErrEventBodyRequired is returned when event body is missing.
+	ErrEventBodyRequired = errors.New("event body is required")
+)
+
 // General errors
 var (
 	// ErrInvalidInput is returned when input validation fails.
@@ -77,6 +85,8 @@ var validationErrors = []error{
 	ErrProjectNameRequired,
 	ErrScoreNameRequired,
 	ErrScoreValueInvalid,
+	ErrInvalidEventType,
+	ErrEventBodyRequired,
 	ErrInvalidInput,
 }
 

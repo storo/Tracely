@@ -82,3 +82,10 @@ func AssertEventually(t *testing.T, condition func() bool, timeout time.Duration
 	}
 	t.Fatalf("condition not met within %v: %s", timeout, msg)
 }
+
+// UniqueMemoryDSN returns a unique in-memory SQLite DSN.
+// Each call returns a unique database that won't conflict with other tests.
+// Uses shared cache mode to ensure all connections within the test access the same database.
+func UniqueMemoryDSN() string {
+	return "file:" + uuid.New().String() + "?mode=memory&cache=shared"
+}

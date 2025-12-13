@@ -1,0 +1,65 @@
+# Tracely Configuration
+# This is the default configuration file for Tracely.
+# All values can be overridden with environment variables prefixed with TRACELY_
+
+server:
+  # Host to bind to (0.0.0.0 for all interfaces)
+  host: "0.0.0.0"
+  # Port to listen on
+  port: 8080
+  # Request read timeout
+  read_timeout: 30s
+  # Response write timeout
+  write_timeout: 30s
+  # Graceful shutdown timeout
+  shutdown_timeout: 10s
+
+database:
+  # Database driver: sqlite or postgres
+  driver: sqlite
+
+  # SQLite settings
+  sqlite_path: "./data/tracely.db"
+
+  # PostgreSQL settings (used when driver is postgres)
+  # host: localhost
+  # port: 5432
+  # database: tracely
+  # username: tracely
+  # password: ""
+  # ssl_mode: disable
+
+  # Connection pool settings
+  max_open_conns: 25
+  max_idle_conns: 5
+  conn_max_lifetime: 5m
+
+ingestion:
+  # Batch size for bulk operations
+  batch_size: 100
+  # Timeout before flushing incomplete batches
+  batch_timeout: 5s
+  # Number of worker goroutines
+  workers: 4
+  # Internal queue size
+  queue_size: 10000
+  # Enable async processing
+  async_enabled: true
+
+log:
+  # Log level: debug, info, warn, error
+  level: info
+  # Log format: json or console
+  format: json
+
+features:
+  # Enable LangGraph-specific features
+  langgraph_support: true
+  # Enable graph visualization endpoints
+  graph_visualization: true
+  # Enable checkpoint storage for time-travel
+  checkpoint_storage: true
+  # Enable prompt management features
+  prompt_management: true
+  # Enable evaluation features
+  evaluations: true

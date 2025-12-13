@@ -134,14 +134,38 @@ func TestScore_NumericValue(t *testing.T) {
 			ok:       true,
 		},
 		{
+			name:     "float32 value",
+			score:    domain.Score{Value: float32(1.5), ValueType: domain.ScoreValueTypeNumeric},
+			expected: 1.5,
+			ok:       true,
+		},
+		{
 			name:     "int value",
 			score:    domain.Score{Value: 5, ValueType: domain.ScoreValueTypeNumeric},
 			expected: 5.0,
 			ok:       true,
 		},
 		{
-			name:     "non-numeric value",
+			name:     "int64 value",
+			score:    domain.Score{Value: int64(100), ValueType: domain.ScoreValueTypeNumeric},
+			expected: 100.0,
+			ok:       true,
+		},
+		{
+			name:     "non-numeric value (string)",
 			score:    domain.Score{Value: "text", ValueType: domain.ScoreValueTypeCategorical},
+			expected: 0,
+			ok:       false,
+		},
+		{
+			name:     "non-numeric value (bool)",
+			score:    domain.Score{Value: true, ValueType: domain.ScoreValueTypeBoolean},
+			expected: 0,
+			ok:       false,
+		},
+		{
+			name:     "nil value",
+			score:    domain.Score{Value: nil, ValueType: domain.ScoreValueTypeNumeric},
 			expected: 0,
 			ok:       false,
 		},
@@ -152,7 +176,7 @@ func TestScore_NumericValue(t *testing.T) {
 			val, ok := tt.score.NumericValue()
 			assert.Equal(t, tt.ok, ok)
 			if ok {
-				assert.Equal(t, tt.expected, val)
+				assert.InDelta(t, tt.expected, val, 0.0001)
 			}
 		})
 	}
@@ -188,6 +212,56 @@ func TestScore_BooleanValue(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			val, ok := tt.score.BooleanValue()
+			assert.Equal(t, tt.ok, ok)
+			if ok {
+				assert.Equal(t, tt.expected, val)
+			}
+		})
+	}
+}
+
+func TestScore_CategoricalValue(t *testing.T) {
+	tests := []struct {
+		name     string
+		score    domain.Score
+		expected string
+		ok       bool
+	}{
+		{
+			name:     "string value",
+			score:    domain.Score{Value: "positive", ValueType: domain.ScoreValueTypeCategorical},
+			expected: "positive",
+			ok:       true,
+		},
+		{
+			name:     "empty string value",
+			score:    domain.Score{Value: "", ValueType: domain.ScoreValueTypeCategorical},
+			expected: "",
+			ok:       true,
+		},
+		{
+			name:     "non-string value (numeric)",
+			score:    domain.Score{Value: 0.5, ValueType: domain.ScoreValueTypeNumeric},
+			expected: "",
+			ok:       false,
+		},
+		{
+			name:     "non-string value (bool)",
+			score:    domain.Score{Value: true, ValueType: domain.ScoreValueTypeBoolean},
+			expected: "",
+			ok:       false,
+		},
+		{
+			name:     "nil value",
+			score:    domain.Score{Value: nil, ValueType: domain.ScoreValueTypeCategorical},
+			expected: "",
+			ok:       false,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			val, ok := tt.score.CategoricalValue()
 			assert.Equal(t, tt.ok, ok)
 			if ok {
 				assert.Equal(t, tt.expected, val)

@@ -1,0 +1,745 @@
+openapi: 3.0.3
+info:
+  title: Tracely API
+  description: LLM Observability Platform API
+  version: 1.0.0
+  contact:
+    name: Tracely
+    url: https://github.com/storo/tracely
+
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+
+security:
+  - ApiKeyAuth: []
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      tags: [System]
+      security: []
+      responses:
+        '200':
+          description: Server is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: healthy
+
+  /ready:
+    get:
+      summary: Readiness check
+      tags: [System]
+      security: []
+      responses:
+        '200':
+          description: Server is ready
+        '503':
+          description: Server is not ready
+
+  /metrics:
+    get:
+      summary: Prometheus metrics
+      tags: [System]
+      security: []
+      responses:
+        '200':
+          description: Prometheus metrics
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /api/v1/projects:
+    post:
+      summary: Create project
+      tags: [Projects]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProjectRequest'
+      responses:
+        '201':
+          description: Project created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectResponse'
+    get:
+      summary: List projects
+      tags: [Projects]
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200':
+          description: List of projects
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectListResponse'
+
+  /api/v1/projects/{id}:
+    get:
+      summary: Get project by ID
+      tags: [Projects]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Project details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      summary: Delete project
+      tags: [Projects]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '204':
+          description: Project deleted
+
+  /api/v1/traces:
+    post:
+      summary: Create trace
+      tags: [Traces]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTraceRequest'
+      responses:
+        '201':
+          description: Trace created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TraceResponse'
+    get:
+      summary: List traces
+      tags: [Traces]
+      parameters:
+        - name: project_id
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [RUNNING, COMPLETED, ERROR]
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200':
+          description: List of traces
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TraceListResponse'
+
+  /api/v1/traces/{id}:
+    get:
+      summary: Get trace by ID
+      tags: [Traces]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Trace details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TraceResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      summary: Update trace
+      tags: [Traces]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTraceRequest'
+      responses:
+        '200':
+          description: Trace updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TraceResponse'
+    delete:
+      summary: Delete trace
+      tags: [Traces]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '204':
+          description: Trace deleted
+
+  /api/v1/observations:
+    post:
+      summary: Create observation
+      tags: [Observations]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateObservationRequest'
+      responses:
+        '201':
+          description: Observation created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObservationResponse'
+
+  /api/v1/observations/{id}:
+    get:
+      summary: Get observation by ID
+      tags: [Observations]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Observation details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObservationResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      summary: Update observation
+      tags: [Observations]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateObservationRequest'
+      responses:
+        '200':
+          description: Observation updated
+    delete:
+      summary: Delete observation
+      tags: [Observations]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '204':
+          description: Observation deleted
+
+  /api/v1/scores:
+    post:
+      summary: Create score
+      tags: [Scores]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateScoreRequest'
+      responses:
+        '201':
+          description: Score created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScoreResponse'
+
+  /api/v1/scores/{id}:
+    get:
+      summary: Get score by ID
+      tags: [Scores]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Score details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScoreResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      summary: Update score
+      tags: [Scores]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateScoreRequest'
+      responses:
+        '200':
+          description: Score updated
+    delete:
+      summary: Delete score
+      tags: [Scores]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '204':
+          description: Score deleted
+
+  /api/v1/graph-executions:
+    post:
+      summary: Create graph execution
+      tags: [Graph Executions]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateGraphRequest'
+      responses:
+        '201':
+          description: Graph execution created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GraphResponse'
+    get:
+      summary: List graph executions
+      tags: [Graph Executions]
+      parameters:
+        - name: project_id
+          in: query
+          schema:
+            type: string
+        - name: graph_name
+          in: query
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200':
+          description: List of graph executions
+
+  /api/v1/graph-executions/{id}:
+    get:
+      summary: Get graph execution by ID
+      tags: [Graph Executions]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Graph execution details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GraphResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      summary: Update graph execution
+      tags: [Graph Executions]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateGraphRequest'
+      responses:
+        '200':
+          description: Graph execution updated
+    delete:
+      summary: Delete graph execution
+      tags: [Graph Executions]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '204':
+          description: Graph execution deleted
+
+  /api/v1/graph-executions/{id}/checkpoints:
+    post:
+      summary: Save checkpoint
+      tags: [Graph Executions]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCheckpointRequest'
+      responses:
+        '201':
+          description: Checkpoint saved
+
+  /api/v1/graph-executions/{id}/nodes:
+    post:
+      summary: Add node execution
+      tags: [Graph Executions]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateNodeExecutionRequest'
+      responses:
+        '201':
+          description: Node execution added
+
+  /api/v1/events/batch:
+    post:
+      summary: Batch ingest events
+      tags: [Ingestion]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BatchIngestRequest'
+      responses:
+        '200':
+          description: Batch processed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchIngestResponse'
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        default: 50
+        maximum: 100
+    Offset:
+      name: offset
+      in: query
+      schema:
+        type: integer
+        default: 0
+
+  responses:
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+
+    CreateProjectRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+
+    ProjectResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+            description:
+              type: string
+            created_at:
+              type: string
+              format: date-time
+
+    ProjectListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Project'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    Project:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+
+    CreateTraceRequest:
+      type: object
+      required: [name, project_id]
+      properties:
+        name:
+          type: string
+        project_id:
+          type: string
+        input:
+          type: object
+        output:
+          type: object
+        metadata:
+          type: object
+        tags:
+          type: array
+          items:
+            type: string
+
+    UpdateTraceRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        output:
+          type: object
+        status:
+          type: string
+          enum: [RUNNING, COMPLETED, ERROR]
+
+    TraceResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Trace'
+
+    TraceListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Trace'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    Trace:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        project_id:
+          type: string
+        status:
+          type: string
+        input:
+          type: object
+        output:
+          type: object
+
+    CreateObservationRequest:
+      type: object
+      required: [trace_id, name, type]
+      properties:
+        trace_id:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+          enum: [SPAN, GENERATION, EVENT]
+        input:
+          type: object
+        output:
+          type: object
+
+    UpdateObservationRequest:
+      type: object
+      properties:
+        output:
+          type: object
+        ended_at:
+          type: string
+          format: date-time
+
+    ObservationResponse:
+      type: object
+      properties:
+        data:
+          type: object
+
+    CreateScoreRequest:
+      type: object
+      required: [name, value]
+      properties:
+        trace_id:
+          type: string
+        observation_id:
+          type: string
+        name:
+          type: string
+        value:
+          oneOf:
+            - type: number
+            - type: string
+            - type: boolean
+
+    UpdateScoreRequest:
+      type: object
+      properties:
+        value:
+          oneOf:
+            - type: number
+            - type: string
+            - type: boolean
+        comment:
+          type: string
+
+    ScoreResponse:
+      type: object
+      properties:
+        data:
+          type: object
+
+    CreateGraphRequest:
+      type: object
+      required: [trace_id, graph_name]
+      properties:
+        trace_id:
+          type: string
+        graph_name:
+          type: string
+        thread_id:
+          type: string
+        initial_state:
+          type: object
+
+    UpdateGraphRequest:
+      type: object
+      properties:
+        final_state:
+          type: object
+        ended_at:
+          type: string
+          format: date-time
+        error:
+          type: string
+
+    GraphResponse:
+      type: object
+      properties:
+        data:
+          type: object
+
+    CreateCheckpointRequest:
+      type: object
+      required: [thread_id, step_number, state]
+      properties:
+        thread_id:
+          type: string
+        step_number:
+          type: integer
+        state:
+          type: object
+
+    CreateNodeExecutionRequest:
+      type: object
+      required: [node_name]
+      properties:
+        node_name:
+          type: string
+        input_state:
+          type: object
+        output_state:
+          type: object
+
+    BatchIngestRequest:
+      type: object
+      required: [events]
+      properties:
+        events:
+          type: array
+          maxItems: 1000
+          items:
+            type: object
+            required: [type, body]
+            properties:
+              type:
+                type: string
+                enum: [trace, observation, score]
+              id:
+                type: string
+              timestamp:
+                type: string
+                format: date-time
+              body:
+                type: object
+
+    BatchIngestResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            processed:
+              type: integer
+            errors:
+              type: array
+              items:
+                type: string
+
+    PaginationMeta:
+      type: object
+      properties:
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer

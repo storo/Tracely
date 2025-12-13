@@ -1,4 +1,4 @@
-.PHONY: all build test test-unit test-int test-cover test-bench lint mocks clean dev help
+.PHONY: all build test test-unit test-int test-cover test-bench lint mocks clean dev help frontend frontend-dev
 
 # Go parameters
 GOCMD=go
@@ -87,12 +87,21 @@ migrate-down: ## Rollback last migration
 	@echo "Rolling back migration..."
 	$(GOCMD) run ./cmd/migrate down
 
+# Frontend
+frontend: ## Build frontend for production
+	cd web && npm install && npm run build
+	rm -rf internal/web/static
+	cp -r web/out internal/web/static
+
+frontend-dev: ## Run frontend dev server
+	cd web && npm run dev
+
 # Docker
-docker-build: ## Build Docker image
+docker-build: frontend ## Build Docker image (includes frontend)
 	docker build -t tracely:latest .
 
 docker-run: ## Run in Docker
-	docker run -p 3000:3000 tracely:latest
+	docker run -p 8080:8080 tracely:latest
 
 # Cleanup
 clean: ## Clean build artifacts

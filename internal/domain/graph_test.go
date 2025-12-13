@@ -166,6 +166,52 @@ func TestNodeExecution_Duration(t *testing.T) {
 	}
 }
 
+func TestGraphExecution_Complete(t *testing.T) {
+	exec := domain.GraphExecution{
+		ID:        testutil.NewUUID(),
+		TraceID:   testutil.NewUUID(),
+		GraphName: "test-graph",
+		StartedAt: testutil.NowUTC(),
+	}
+
+	// Initially no final state or end time
+	assert.Nil(t, exec.FinalState)
+	assert.Nil(t, exec.EndedAt)
+
+	finalState := map[string]any{
+		"result":   "success",
+		"messages": []string{"task completed"},
+	}
+	exec.Complete(finalState)
+
+	// After completion
+	assert.Equal(t, finalState, exec.FinalState)
+	require.NotNil(t, exec.EndedAt)
+	assert.True(t, exec.EndedAt.After(exec.StartedAt) || exec.EndedAt.Equal(exec.StartedAt))
+}
+
+func TestGraphExecution_Fail(t *testing.T) {
+	exec := domain.GraphExecution{
+		ID:        testutil.NewUUID(),
+		TraceID:   testutil.NewUUID(),
+		GraphName: "test-graph",
+		StartedAt: testutil.NowUTC(),
+	}
+
+	// Initially no error or end time
+	assert.Nil(t, exec.Error)
+	assert.Nil(t, exec.EndedAt)
+
+	errorMsg := "graph execution failed: timeout exceeded"
+	exec.Fail(errorMsg)
+
+	// After failure
+	require.NotNil(t, exec.Error)
+	assert.Equal(t, errorMsg, *exec.Error)
+	require.NotNil(t, exec.EndedAt)
+	assert.True(t, exec.EndedAt.After(exec.StartedAt) || exec.EndedAt.Equal(exec.StartedAt))
+}
+
 func TestNodeExecution_Complete(t *testing.T) {
 	node := domain.NodeExecution{
 		ID:        testutil.NewUUID(),

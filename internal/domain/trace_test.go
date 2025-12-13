@@ -286,3 +286,126 @@ func TestNewTrace_MinimalArgs(t *testing.T) {
 	assert.Equal(t, domain.TraceStatusRunning, trace.Status)
 	assert.False(t, trace.StartedAt.IsZero())
 }
+
+func TestTraceOption_WithInput(t *testing.T) {
+	input := map[string]any{"prompt": "hello world", "tokens": 100}
+
+	trace := domain.NewTrace("test", "proj-id", domain.WithInput(input))
+
+	assert.Equal(t, input, trace.Input)
+	assert.Equal(t, "hello world", trace.Input["prompt"])
+	assert.Equal(t, 100, trace.Input["tokens"])
+}
+
+func TestTraceOption_WithInput_Nil(t *testing.T) {
+	trace := domain.NewTrace("test", "proj-id", domain.WithInput(nil))
+
+	assert.Nil(t, trace.Input)
+}
+
+func TestTraceOption_WithMetadata(t *testing.T) {
+	metadata := map[string]any{
+		"model":       "gpt-4",
+		"temperature": 0.7,
+		"nested":      map[string]any{"key": "value"},
+	}
+
+	trace := domain.NewTrace("test", "proj-id", domain.WithMetadata(metadata))
+
+	assert.Equal(t, metadata, trace.Metadata)
+	assert.Equal(t, "gpt-4", trace.Metadata["model"])
+	assert.Equal(t, 0.7, trace.Metadata["temperature"])
+}
+
+func TestTraceOption_WithMetadata_Nil(t *testing.T) {
+	trace := domain.NewTrace("test", "proj-id", domain.WithMetadata(nil))
+
+	assert.Nil(t, trace.Metadata)
+}
+
+func TestTraceOption_WithSessionID(t *testing.T) {
+	sessionID := testutil.StringPtr("session-abc-123")
+
+	trace := domain.NewTrace("test", "proj-id", domain.WithSessionID(sessionID))
+
+	require.NotNil(t, trace.SessionID)
+	assert.Equal(t, "session-abc-123", *trace.SessionID)
+}
+
+func TestTraceOption_WithSessionID_Nil(t *testing.T) {
+	trace := domain.NewTrace("test", "proj-id", domain.WithSessionID(nil))
+
+	assert.Nil(t, trace.SessionID)
+}
+
+func TestTraceOption_WithUserID(t *testing.T) {
+	userID := testutil.StringPtr("user-xyz-456")
+
+	trace := domain.NewTrace("test", "proj-id", domain.WithUserID(userID))
+
+	require.NotNil(t, trace.UserID)
+	assert.Equal(t, "user-xyz-456", *trace.UserID)
+}
+
+func TestTraceOption_WithUserID_Nil(t *testing.T) {
+	trace := domain.NewTrace("test", "proj-id", domain.WithUserID(nil))
+
+	assert.Nil(t, trace.UserID)
+}
+
+func TestTraceOption_WithTags(t *testing.T) {
+	tags := []string{"production", "v2", "llm"}
+
+	trace := domain.NewTrace("test", "proj-id", domain.WithTags(tags))
+
+	assert.Equal(t, tags, trace.Tags)
+	assert.Len(t, trace.Tags, 3)
+	assert.Contains(t, trace.Tags, "production")
+	assert.Contains(t, trace.Tags, "v2")
+	assert.Contains(t, trace.Tags, "llm")
+}
+
+func TestTraceOption_WithTags_Empty(t *testing.T) {
+	trace := domain.NewTrace("test", "proj-id", domain.WithTags([]string{}))
+
+	assert.Empty(t, trace.Tags)
+}
+
+func TestTraceOption_WithTags_Nil(t *testing.T) {
+	trace := domain.NewTrace("test", "proj-id", domain.WithTags(nil))
+
+	assert.Nil(t, trace.Tags)
+}
+
+func TestTraceOption_Composition(t *testing.T) {
+	// Test that multiple options can be composed and don't interfere with each other
+	input := map[string]any{"query": "test"}
+	metadata := map[string]any{"model": "claude"}
+	sessionID := testutil.StringPtr("sess-1")
+	userID := testutil.StringPtr("user-1")
+	tags := []string{"test", "unit"}
+
+	// Apply options in different orders
+	trace1 := domain.NewTrace("test", "proj",
+		domain.WithInput(input),
+		domain.WithMetadata(metadata),
+		domain.WithSessionID(sessionID),
+		domain.WithUserID(userID),
+		domain.WithTags(tags),
+	)
+
+	trace2 := domain.NewTrace("test", "proj",
+		domain.WithTags(tags),
+		domain.WithUserID(userID),
+		domain.WithSessionID(sessionID),
+		domain.WithMetadata(metadata),
+		domain.WithInput(input),
+	)
+
+	// Both should have same values regardless of option order
+	assert.Equal(t, trace1.Input, trace2.Input)
+	assert.Equal(t, trace1.Metadata, trace2.Metadata)
+	assert.Equal(t, *trace1.SessionID, *trace2.SessionID)
+	assert.Equal(t, *trace1.UserID, *trace2.UserID)
+	assert.Equal(t, trace1.Tags, trace2.Tags)
+}
