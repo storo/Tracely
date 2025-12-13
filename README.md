@@ -28,6 +28,19 @@ make build
 ./tracely -config ./configs/config.yaml
 ```
 
+## Docker
+
+```bash
+# Run with docker-compose
+docker-compose up -d
+
+# Or build and run manually
+docker build -t tracely .
+docker run -p 3000:3000 -v tracely-data:/data tracely
+```
+
+The application will be available at `http://localhost:3000`.
+
 ## Development
 
 ```bash
@@ -93,22 +106,6 @@ Environment variables:
 ### System
 - `GET /health` - Health check
 - `GET /ready` - Readiness check
-
-## Coverage
-
-| Package | Coverage |
-|---------|----------|
-| internal/api/rest | 100.0% |
-| internal/api/rest/handlers | 90.4% |
-| internal/api/rest/middleware | 98.3% |
-| internal/api/server | 100.0% |
-| internal/config | 93.0% |
-| internal/domain | 94.4% |
-| internal/ingestion | 92.8% |
-| internal/repository | 100.0% |
-| internal/repository/sqlite | 81.8% |
-| internal/service | 91.1% |
-| **Total (excl. mocks)** | **86.3%** |
 
 ## License
 
