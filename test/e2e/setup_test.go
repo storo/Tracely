@@ -19,10 +19,10 @@ import (
 // TestServer wraps an httptest.Server with helper methods for E2E tests.
 type TestServer struct {
 	*httptest.Server
-	DB         *sqlite.DB
-	APIKey     string
-	ProjectID  string
-	t          *testing.T
+	DB        *sqlite.DB
+	APIKey    string
+	ProjectID string
+	t         *testing.T
 }
 
 // NewTestServer creates a new test server with an in-memory database.

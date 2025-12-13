@@ -260,7 +260,7 @@ func (m *Migrator) runMigration(ctx context.Context, migration Migration, up boo
 	if err != nil {
 		return fmt.Errorf("failed to begin transaction: %w", err)
 	}
-	defer tx.Rollback()
+	defer func() { _ = tx.Rollback() }()
 
 	var sqlToRun string
 	if up {

@@ -23,13 +23,13 @@ func NewScoreHandler(scoreService service.ScoreService) *ScoreHandler {
 
 // CreateScoreRequest represents the request body for creating a score.
 type CreateScoreRequest struct {
-	TraceID       *string            `json:"trace_id,omitempty"`
-	ObservationID *string            `json:"observation_id,omitempty"`
-	Name          string             `json:"name"`
-	Value         any                `json:"value"`
+	TraceID       *string               `json:"trace_id,omitempty"`
+	ObservationID *string               `json:"observation_id,omitempty"`
+	Name          string                `json:"name"`
+	Value         any                   `json:"value"`
 	ValueType     domain.ScoreValueType `json:"value_type,omitempty"`
-	Source        domain.ScoreSource `json:"source,omitempty"`
-	Comment       *string            `json:"comment,omitempty"`
+	Source        domain.ScoreSource    `json:"source,omitempty"`
+	Comment       *string               `json:"comment,omitempty"`
 }
 
 // Create handles POST /api/v1/scores.

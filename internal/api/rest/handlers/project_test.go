@@ -527,10 +527,10 @@ func TestProjectHandler_GetByID_WithAllOptionalFields(t *testing.T) {
 			Name:        "Test Project",
 			Description: &description,
 			Settings: map[string]any{
-				"retention_days":  30,
-				"sampling_rate":   0.1,
-				"alerting":        true,
-				"custom_labels":   []string{"production", "llm"},
+				"retention_days": 30,
+				"sampling_rate":  0.1,
+				"alerting":       true,
+				"custom_labels":  []string{"production", "llm"},
 			},
 		}, nil)
 
@@ -671,8 +671,8 @@ func TestProjectHandler_List_InvalidPaginationParams(t *testing.T) {
 		List(gomock.Any(), gomock.Any()).
 		DoAndReturn(func(ctx context.Context, input service.ProjectListInput) (*service.ListResult[*domain.Project], error) {
 			// Should use default values when invalid
-			assert.Equal(t, 20, input.Limit)  // default
-			assert.Equal(t, 0, input.Offset)  // default
+			assert.Equal(t, 20, input.Limit) // default
+			assert.Equal(t, 0, input.Offset) // default
 			return &service.ListResult[*domain.Project]{
 				Items:      []*domain.Project{},
 				TotalCount: 0,

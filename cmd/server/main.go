@@ -253,6 +253,7 @@ func main() {
 
 	if err := app.Shutdown(shutdownCtx); err != nil {
 		app.Logger.Error().Err(err).Msg("Shutdown failed")
+		shutdownCancel()
 		os.Exit(1)
 	}
 }

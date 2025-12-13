@@ -30,44 +30,44 @@ func (i CreateTraceInput) Validate() error {
 
 // UpdateTraceInput contains the input for updating a trace.
 type UpdateTraceInput struct {
-	Name      *string               `json:"name,omitempty"`
-	Output    map[string]any        `json:"output,omitempty"`
-	Metadata  map[string]any        `json:"metadata,omitempty"`
-	Tags      []string              `json:"tags,omitempty"`
-	Status    *domain.TraceStatus   `json:"status,omitempty"`
-	EndedAt   *time.Time            `json:"ended_at,omitempty"`
+	Name     *string             `json:"name,omitempty"`
+	Output   map[string]any      `json:"output,omitempty"`
+	Metadata map[string]any      `json:"metadata,omitempty"`
+	Tags     []string            `json:"tags,omitempty"`
+	Status   *domain.TraceStatus `json:"status,omitempty"`
+	EndedAt  *time.Time          `json:"ended_at,omitempty"`
 }
 
 // TraceListInput contains the input for listing traces.
 type TraceListInput struct {
-	ProjectID     *string              `json:"project_id,omitempty"`
-	SessionID     *string              `json:"session_id,omitempty"`
-	UserID        *string              `json:"user_id,omitempty"`
-	Status        *domain.TraceStatus  `json:"status,omitempty"`
-	Name          *string              `json:"name,omitempty"`
-	Tags          []string             `json:"tags,omitempty"`
-	StartedAfter  *time.Time           `json:"started_after,omitempty"`
-	StartedBefore *time.Time           `json:"started_before,omitempty"`
-	Limit         int                  `json:"limit,omitempty"`
-	Offset        int                  `json:"offset,omitempty"`
+	ProjectID     *string             `json:"project_id,omitempty"`
+	SessionID     *string             `json:"session_id,omitempty"`
+	UserID        *string             `json:"user_id,omitempty"`
+	Status        *domain.TraceStatus `json:"status,omitempty"`
+	Name          *string             `json:"name,omitempty"`
+	Tags          []string            `json:"tags,omitempty"`
+	StartedAfter  *time.Time          `json:"started_after,omitempty"`
+	StartedBefore *time.Time          `json:"started_before,omitempty"`
+	Limit         int                 `json:"limit,omitempty"`
+	Offset        int                 `json:"offset,omitempty"`
 }
 
 // CreateObservationInput contains the input for creating an observation.
 type CreateObservationInput struct {
-	TraceID   string                   `json:"trace_id"`
-	ParentID  *string                  `json:"parent_id,omitempty"`
-	Type      domain.ObservationType   `json:"type"`
-	Name      string                   `json:"name"`
-	Level     domain.ObservationLevel  `json:"level,omitempty"`
-	Input     map[string]any           `json:"input,omitempty"`
-	Output    map[string]any           `json:"output,omitempty"`
-	Metadata  map[string]any           `json:"metadata,omitempty"`
-	StartedAt *time.Time               `json:"started_at,omitempty"`
-	EndedAt   *time.Time               `json:"ended_at,omitempty"`
+	TraceID   string                  `json:"trace_id"`
+	ParentID  *string                 `json:"parent_id,omitempty"`
+	Type      domain.ObservationType  `json:"type"`
+	Name      string                  `json:"name"`
+	Level     domain.ObservationLevel `json:"level,omitempty"`
+	Input     map[string]any          `json:"input,omitempty"`
+	Output    map[string]any          `json:"output,omitempty"`
+	Metadata  map[string]any          `json:"metadata,omitempty"`
+	StartedAt *time.Time              `json:"started_at,omitempty"`
+	EndedAt   *time.Time              `json:"ended_at,omitempty"`
 
 	// Generation-specific fields
-	Model           *string        `json:"model,omitempty"`
-	ModelParameters map[string]any `json:"model_parameters,omitempty"`
+	Model           *string              `json:"model,omitempty"`
+	ModelParameters map[string]any       `json:"model_parameters,omitempty"`
 	Usage           *domain.UsageMetrics `json:"usage,omitempty"`
 
 	// LangGraph-specific fields
@@ -155,13 +155,13 @@ func (i CreateAPIKeyInput) Validate() error {
 
 // CreateScoreInput contains the input for creating a score.
 type CreateScoreInput struct {
-	TraceID       *string              `json:"trace_id,omitempty"`
-	ObservationID *string              `json:"observation_id,omitempty"`
-	Name          string               `json:"name"`
-	Value         any                  `json:"value"`
+	TraceID       *string               `json:"trace_id,omitempty"`
+	ObservationID *string               `json:"observation_id,omitempty"`
+	Name          string                `json:"name"`
+	Value         any                   `json:"value"`
 	ValueType     domain.ScoreValueType `json:"value_type"`
-	Source        domain.ScoreSource   `json:"source"`
-	Comment       *string              `json:"comment,omitempty"`
+	Source        domain.ScoreSource    `json:"source"`
+	Comment       *string               `json:"comment,omitempty"`
 }
 
 // Validate validates the CreateScoreInput.
@@ -232,13 +232,13 @@ type CreateCheckpointInput struct {
 
 // CreateNodeExecutionInput contains the input for creating a node execution.
 type CreateNodeExecutionInput struct {
-	NodeName    string         `json:"node_name"`
-	InputState  map[string]any `json:"input_state,omitempty"`
-	OutputState map[string]any `json:"output_state,omitempty"`
+	NodeName    string              `json:"node_name"`
+	InputState  map[string]any      `json:"input_state,omitempty"`
+	OutputState map[string]any      `json:"output_state,omitempty"`
 	StateDeltas []domain.StateDelta `json:"state_deltas,omitempty"`
-	StartedAt   *time.Time     `json:"started_at,omitempty"`
-	EndedAt     *time.Time     `json:"ended_at,omitempty"`
-	Error       *string        `json:"error,omitempty"`
+	StartedAt   *time.Time          `json:"started_at,omitempty"`
+	EndedAt     *time.Time          `json:"ended_at,omitempty"`
+	Error       *string             `json:"error,omitempty"`
 }
 
 // ListResult is a generic result type for paginated list queries.

@@ -9,16 +9,16 @@ import (
 
 // TraceFilter defines filtering options for listing traces.
 type TraceFilter struct {
-	ProjectID *string
-	SessionID *string
-	UserID    *string
-	Status    *domain.TraceStatus
-	Name      *string
-	Tags      []string
+	ProjectID     *string
+	SessionID     *string
+	UserID        *string
+	Status        *domain.TraceStatus
+	Name          *string
+	Tags          []string
 	StartedAfter  *time.Time
 	StartedBefore *time.Time
-	Limit     int
-	Offset    int
+	Limit         int
+	Offset        int
 }
 
 // ObservationFilter defines filtering options for listing observations.
@@ -213,9 +213,9 @@ type ProjectRepository interface {
 
 // Repositories aggregates all repository interfaces.
 type Repositories struct {
-	Traces         TraceRepository
-	Observations   ObservationRepository
-	Scores         ScoreRepository
+	Traces          TraceRepository
+	Observations    ObservationRepository
+	Scores          ScoreRepository
 	GraphExecutions GraphExecutionRepository
-	Projects       ProjectRepository
+	Projects        ProjectRepository
 }
